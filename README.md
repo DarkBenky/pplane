@@ -123,21 +123,44 @@ M3 × 8; base screws M3 × 10.
 
 **Buck-boost converter case (`models/buck-boost-converter/`)** — body + lid from
 the supplied drawing. Outer **79.7 × 54 × 44 mm** (2 mm floor + 40 mm inside +
-2 mm lid), walls and floor **2 mm**, inside **75.7 × 50 × 40 mm**. The **front
-is completely open** (75.7 × 40) so the converter slides in and its terminals
+2 mm lid), **side walls 1.2 mm, back wall 2 mm, floor 2 mm**, inside
+**77.3 × 52 × 40 mm** — the drawing's 75.7 × 50 assumed 2 mm walls all round, so
+thinning the sides buys 1.6 mm of width and the open front adds the 2 mm of
+front-wall thickness to the depth. The **front is completely open** (77.3 × 40)
+so the converter slides in and its terminals
 stay accessible; the top is closed by a **2 mm plate with a 3 mm locating lip**
-(lip 75.3 × 49.6 mm, 0.2 mm clearance per side — glue or tape it down). A
-**24 × 35 mm window** in the floor is centred, 15 mm behind the inside front face
-and flush with the inside back face (heatsink/connector pass-through). **Four
+that is **U-shaped — sides and back only, nothing across the front**, so no
+finger of plastic hangs down into the open front and the lid's front edge is
+flush with the opening. Lip 76.9 × 51.8 mm overall with 0.2 mm clearance per
+side; the two arms run the full 54 mm depth (glue or tape the lid down). A
+**24 × 35 mm window** in the floor is centred, rear edge flush with the inside
+back face (front edge 15 mm behind the drawing's inside front face, 17 mm behind
+the actual open front) for heatsink/connector pass-through. **Four
 flared feet** (10 mm at the top → **14 mm at the bottom**, 9 mm tall) spread the
 load out instead of in: their bottom faces are flush with the case outline, so
 the standing footprint is still exactly 79.7 × 54 mm but the contact area is
 4 × 14 × 14 = **784 mm²** (vs 196 mm² for an inward taper) — the case no longer
 rocks or tips when the converter is pulled out through the open front. Body
-≈33.4 g, lid ≈12.5 g PLA. Front is at −Y, feet down.
-Tune `LID_CLEARANCE` (lid fit), `FOOT_BOTTOM` (stability) or `FOOT_OVERHANG`
-(let the pads stick out past the outline) in
-`scripts/buck_boost_case_generator.py`.
+≈29.3 g, lid ≈12.0 g PLA. Front is at −Y, feet down.
+Tune `LID_CLEARANCE` (lid fit), `WALL_SIDE` (1.0 mm still prints as
+2.5 perimeters at 0.4 mm), `FOOT_BOTTOM` (stability) or `FOOT_OVERHANG` (let the
+pads stick out past the outline) in `scripts/buck_boost_case_generator.py`.
+
+**Lid/body compatibility — the two generations do not mix.** Thinning the side
+walls moved the inner faces 0.6 mm/side outward, so the lid lip had to grow with
+them. The lip of `buck_boost_case_lid.stl` is 0.6 mm/side too wide for the first
+generation body (2 mm walls, inner 75.7 × 50) — it physically interferes (3349
+lip vertices inside the wall). If the body was already printed from that version,
+use `buck_boost_case_lid_for_2mm_body.stl` instead (made by
+`... --legacy-lid`); it has the same 0.20 mm/side clearance the original design
+had.
+
+| lid | body inside | lip | fit |
+| --- | --- | --- | --- |
+| `buck_boost_case_lid.stl` | **77.3 × 52** (current, 1.2 mm sides) | 76.9 × 51.8 | 0.20 mm/side |
+| — same lid on the old 75.7 × 50 body | | | **−0.60 mm/side, won't fit** |
+| `buck_boost_case_lid_for_2mm_body.stl` | 75.7 × 50 (old, 2 mm sides) | 75.3 × 51.8 | 0.20 mm/side |
+| — same lid on the current 77.3 × 52 body | | | +1.00 mm/side, loose |
 
 **Build volume (`models/reference/`)** — 256 × 256 × 256 mm envelope for a
 256 mm-class printer. `build_volume_256.stl` is the solid cube;

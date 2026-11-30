@@ -3,21 +3,29 @@
 Geometry taken from the drawing (plan / front / side):
 
   outer         79.7 x 54 x 44 mm   (44 = 2 floor + 40 inside + 2 lid)
-  inside        75.7 x 50 x 40 mm   (walls and floor 2 mm)
-  front         fully open          (75.7 x 40, "the inside, open to the front")
-  floor window  24 x 35 mm          centred, 15 mm from the inside front face,
-                                    flush with the inside back face
+  inside        77.3 x 52 x 40 mm   (2 mm back wall + 2 mm floor, SIDE walls
+                                     only 1.2 mm so they eat less of the inside)
+  front         fully open          (77.3 x 40, "the inside, open to the front")
+  floor window  24 x 35 mm          centred, flush with the inside back face
+                                    (front edge 15 mm behind the drawing's
+                                    inside front face at y -25)
   feet          4 x flared pads, 10 mm top -> 14 mm bottom, 9 mm tall
                 (bottom faces flush with the 79.7 x 54 outline)
-  lid           2 mm plate + 3 mm locating lip, 0.2 mm clearance per side
+  lid           2 mm plate + 3 mm U-shaped locating lip (none at the front,
+                because the front of the body is open)
+               0.2 mm clearance per side
 
 Coordinates: X centred, -Y = front, +Y = back, Z = 0 at the bottom of the case
 (floor underside); the feet reach down to Z = -9.  Each STL is exported sitting
 on Z = 0 so it can be sliced as-is.
 """
 
-import trimesh
+import sys
+
+import sys
 from pathlib import Path
+
+import trimesh
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 OUT_DIR = BASE_DIR / "models" / "buck-boost-converter"
@@ -25,19 +33,23 @@ OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 OUTER_W = 79.7
 OUTER_D = 54.0
-WALL = 2.0
+WALL_SIDE = 1.2                   # thin side walls -> more usable width inside
+WALL_BACK = 2.0                   # back wall keeps the drawing's 2 mm
 FLOOR = 2.0
 INNER_H = 40.0
 LID_T = 2.0
 
-BODY_H = FLOOR + INNER_H          # 42.0
-TOTAL_H = BODY_H + LID_T          # 44.0
-INNER_W = OUTER_W - 2.0 * WALL    # 75.7
-INNER_D = OUTER_D - 2.0 * WALL    # 50.0
+BODY_H = FLOOR + INNER_H                  # 42.0
+TOTAL_H = BODY_H + LID_T                  # 44.0
+INNER_W = OUTER_W - 2.0 * WALL_SIDE       # 77.3
+INNER_D = OUTER_D - WALL_BACK             # 52.0 (no front wall)
+INNER_BACK_Y = OUTER_D / 2.0 - WALL_BACK  # +25.0, inside face of the back wall
 
 HOLE_W = 24.0
 HOLE_D = 35.0
-HOLE_FRONT_GAP = 15.0             # inside front face -> window front edge
+HOLE_BACK_Y = INNER_BACK_Y                # flush with the inside back face
+HOLE_FRONT_Y = HOLE_BACK_Y - HOLE_D       # -10.0
+DRAWING_FRONT_WALL = 2.0                  # only a reference plane for the 15 mm dim
 
 FOOT_H = 9.0
 FOOT_TOP = 10.0                   # narrow end, tucked under the floor
@@ -50,6 +62,12 @@ FOOT_CY = OUTER_D / 2.0 - FOOT_BOTTOM / 2.0 + FOOT_OVERHANG
 LID_LIP_T = 2.0
 LID_LIP_H = 3.0
 LID_CLEARANCE = 0.2               # per side
+
+# First-generation body (commit c5bab01): 2 mm walls all round, inner
+# 75.7 x 50.  `--legacy-lid` writes a lid that fits it, for an already
+# printed body - the current lid's lip is 0.6 mm/side too wide for it.
+LEGACY_INNER_W = OUTER_W - 4.0            # 75.7
+LEGACY_INNER_BACK_Y = OUTER_D / 2.0 - 2.0  # +25.0 (same back wall as now)
 
 PLA_DENSITY = 1.24                # g/cm3
 
@@ -92,15 +110,15 @@ def make_body():
     # back face, starting on top of the floor.
     cavity = box(
         [-INNER_W / 2.0, -OUTER_D / 2.0 - 1.0, FLOOR],
-        [INNER_W / 2.0, OUTER_D / 2.0 - WALL, BODY_H + 1.0],
+        [INNER_W / 2.0, INNER_BACK_Y, BODY_H + 1.0],
     )
 
-    # 24 x 35 floor window, centred in X, flush with the inside back face.
-    hole_front = -INNER_D / 2.0 + HOLE_FRONT_GAP           # -10.0
-    hole_back = OUTER_D / 2.0 - WALL                       # +25.0
+    # 24 x 35 floor window, centred in X, rear edge flush with the inside back
+    # face; that puts the front edge 15 mm behind the drawing's inside front
+    # face (y -25) and 17 mm behind the actual (open) front.
     window = box(
-        [-HOLE_W / 2.0, hole_front, -1.0],
-        [HOLE_W / 2.0, hole_back, FLOOR + 1.0],
+        [-HOLE_W / 2.0, HOLE_FRONT_Y, -1.0],
+        [HOLE_W / 2.0, HOLE_BACK_Y, FLOOR + 1.0],
     )
 
     feet = []
@@ -122,19 +140,32 @@ def make_body():
     return body
 
 
-def make_lid():
+def make_lid(inner_w=None, inner_back_y=None):
+    """Lid plate + U-shaped locating lip (sides + back, nothing at the front).
+
+    Defaults match the current body.  Pass inner_w / inner_back_y to build a
+    lid for a body with different inner faces - e.g. the first-generation body
+    with 2 mm walls all round (see --legacy-lid).
+    """
+    inner_w = INNER_W if inner_w is None else inner_w
+    inner_back_y = INNER_BACK_Y if inner_back_y is None else inner_back_y
+
     plate = box(
         [-OUTER_W / 2.0, -OUTER_D / 2.0, BODY_H],
         [OUTER_W / 2.0, OUTER_D / 2.0, BODY_H + LID_T],
     )
     # Locating lip: sits against the inside of the walls, 0.2 mm clearance.
+    # The body has no front wall, so the side arms run to the front edge of the
+    # plate and the lid's front edge is just the 2 mm plate, flush over the
+    # opening - no finger of plastic hanging into it.
+    front_y = -OUTER_D / 2.0
     lip_outer = box(
-        [-(INNER_W / 2.0 - LID_CLEARANCE), -(INNER_D / 2.0 - LID_CLEARANCE), BODY_H - LID_LIP_H],
-        [INNER_W / 2.0 - LID_CLEARANCE, INNER_D / 2.0 - LID_CLEARANCE, BODY_H + 1.0],
+        [-(inner_w / 2.0 - LID_CLEARANCE), front_y, BODY_H - LID_LIP_H],
+        [inner_w / 2.0 - LID_CLEARANCE, inner_back_y - LID_CLEARANCE, BODY_H + 1.0],
     )
     lip_inner = box(
-        [-(INNER_W / 2.0 - LID_CLEARANCE - LID_LIP_T), -(INNER_D / 2.0 - LID_CLEARANCE - LID_LIP_T), BODY_H - LID_LIP_H - 1.0],
-        [INNER_W / 2.0 - LID_CLEARANCE - LID_LIP_T, INNER_D / 2.0 - LID_CLEARANCE - LID_LIP_T, BODY_H + 2.0],
+        [-(inner_w / 2.0 - LID_CLEARANCE - LID_LIP_T), front_y, BODY_H - LID_LIP_H - 1.0],
+        [inner_w / 2.0 - LID_CLEARANCE - LID_LIP_T, inner_back_y - LID_CLEARANCE - LID_LIP_T, BODY_H + 2.0],
     )
     lip = trimesh.boolean.difference([lip_outer, lip_inner], engine="manifold")
     return trimesh.boolean.union([plate, lip], engine="manifold")
@@ -168,24 +199,41 @@ def main():
     export(lid, "buck_boost_case_lid.stl")
     export(assembly, "buck_boost_case_assembly.stl")
 
+    # Optional: lid for the already-printed first-generation body (2 mm walls
+    # all round, inner 75.7 x 50).  The current lid's lip is 0.6 mm/side too
+    # wide for that body, so this is the drop-in replacement for it.
+    if "--legacy-lid" in sys.argv:
+        legacy = make_lid(inner_w=LEGACY_INNER_W, inner_back_y=LEGACY_INNER_BACK_Y)
+        export(legacy, "buck_boost_case_lid_for_2mm_body.stl")
+        print(
+            f"  -> for the first-generation body (inner {LEGACY_INNER_W:.1f} x "
+            f"{2.0 * LEGACY_INNER_BACK_Y:.1f} mm), lip "
+            f"{LEGACY_INNER_W - 2.0 * LID_CLEARANCE:.1f} x "
+            f"{LEGACY_INNER_BACK_Y + OUTER_D / 2.0 - LID_CLEARANCE:.1f} mm"
+        )
+
     print(
         f"outer {OUTER_W} x {OUTER_D} x {TOTAL_H} mm, "
         f"inside {INNER_W} x {INNER_D} x {INNER_H} mm, "
-        f"wall/floor {WALL}/{FLOOR} mm"
+        f"walls side/back {WALL_SIDE}/{WALL_BACK} mm, floor {FLOOR} mm"
     )
     print(
-        f"floor window {HOLE_W} x {HOLE_D} mm: y {-INNER_D / 2.0 + HOLE_FRONT_GAP:.1f}"
-        f" .. {OUTER_D / 2.0 - WALL:.1f} (inside front face at y {-INNER_D / 2.0:.1f})"
+        f"floor window {HOLE_W} x {HOLE_D} mm: y {HOLE_FRONT_Y:.1f} .. {HOLE_BACK_Y:.1f} "
+        f"(flush with the inside back face, {HOLE_FRONT_Y + OUTER_D / 2.0:.1f} mm behind the"
+        f" open front, {HOLE_FRONT_Y + OUTER_D / 2.0 - DRAWING_FRONT_WALL:.1f} mm behind the"
+        f" drawing's inside front face)"
     )
     print(
         f"feet: 4 x {FOOT_TOP} -> {FOOT_BOTTOM} mm flared pads, {FOOT_H} mm tall, "
         f"bottom centres at (+-{FOOT_CX:.2f}, +-{FOOT_CY:.2f}), "
         f"footprint {2.0 * FOOT_CX + FOOT_BOTTOM:.2f} x {2.0 * FOOT_CY + FOOT_BOTTOM:.2f} mm"
     )
+    lip_x = INNER_W - 2.0 * LID_CLEARANCE
+    lip_y = (INNER_BACK_Y - LID_CLEARANCE) + OUTER_D / 2.0
     print(
-        f"lid: {OUTER_W} x {OUTER_D} x {LID_T} mm plate + {LID_LIP_H} mm lip, "
-        f"lip {INNER_W - 2.0 * LID_CLEARANCE:.1f} x {INNER_D - 2.0 * LID_CLEARANCE:.1f} mm, "
-        f"clearance {LID_CLEARANCE} mm/side"
+        f"lid: {OUTER_W} x {OUTER_D} x {LID_T} mm plate + {LID_LIP_H} mm "
+        f"U-shaped lip (open front), "
+        f"lip {lip_x:.1f} x {lip_y:.1f} mm, clearance {LID_CLEARANCE} mm/side"
     )
 
 
