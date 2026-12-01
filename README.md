@@ -11,16 +11,17 @@ models/
   covers/   male-cover.stl, female-cover.stl (+ -fixed versions), female-cover.3mf
   cross/    cross.stl (original), cross_v2.stl, cross_v2_assembly.stl
   duct/     extension_tube.stl, tube_fit_test.stl
-  hardware/ m3_heat_insert.stl, m3_screw_10mm.stl, m3_hex_nut.stl, m3_washer.stl
+  hardware/ m3_heat_insert.stl, m3_screw_10mm.stl, m3_hex_nut.stl, m3_washer.stl,
+            kavan_go17mg_servo.stl, kavan_go9mg_servo.stl
   test-stand/ motor_test_stand_base.stl, motor_test_stand_lid.stl
   battery/  lead_acid_12v_7.2ah.stl, lipo_6s_113x43x37.stl
   buck-boost-converter/ buck_boost_case_body.stl, _lid.stl, _assembly.stl
   reference/ build_volume_256.stl, build_volume_256_frame.stl
   boat/     bow/stern foam-fill caps, thin_end_plates/ (legacy), benches
 scripts/    cross_generator.py, fix_cover_pins.py, tube_generator.py,
-            hardware_generator.py, test_stand_generator.py, battery_generator.py,
-            lipo_battery_generator.py, build_volume_generator.py,
-            buck_boost_case_generator.py,
+            hardware_generator.py, servo_generator.py, test_stand_generator.py,
+            battery_generator.py, lipo_battery_generator.py,
+            build_volume_generator.py, buck_boost_case_generator.py,
             boat_bow_stern_generator.py, boat_end_cap_generator.py,
             boat_inside_split_generator.py
 backups/    pre-edit copies of the models above (not printed)
@@ -40,6 +41,7 @@ Python: `/home/user/miniconda3/bin/python` (needs `numpy`, `scipy`, `trimesh`, `
 | `scripts/fix_cover_pins.py` | `models/covers/male-cover.stl`, `female-cover.stl` | `models/covers/*-fixed.stl` |
 | `scripts/tube_generator.py` | `models/covers/*-cover.stl` | `models/duct/extension_tube.stl`, `tube_fit_test.stl` |
 | `scripts/hardware_generator.py` | – | `models/hardware/m3_*.stl` |
+| `scripts/servo_generator.py` | – | `models/hardware/kavan_go17mg_servo.stl`, `kavan_go9mg_servo.stl` |
 | `scripts/test_stand_generator.py` | – | `models/test-stand/motor_test_stand_*.stl` |
 | `scripts/battery_generator.py` | – | `models/battery/lead_acid_12v_7.2ah.stl` |
 | `scripts/lipo_battery_generator.py` | – | `models/battery/lipo_6s_113x43x37.stl` |
@@ -91,6 +93,28 @@ they feel too loose after heat-setting, drip in CA glue or rerun the generator
 with `M3_HOLE_CLEARANCE = 0.15`. The test stand still uses Ø4.0 mm (0.05 mm
 clearance) insert holes. The test stand's Ø5.8 × 0.7 mm counterbores act as lead-ins for this
 flangeless insert.
+
+**Servo references (`models/hardware/kavan_go*.stl`)** — solid fit-check models
+of the two KAVAN GO micro servos, generated from KAVAN's dimension drawings.
+Frame: X = long axis (cable exits at −X), Y = case width, Z = up with the case
+bottom at 0 and the output shaft pointing +Z.
+
+| | GO-17MG (analog, metal gears) | GO-9MG (digital, steel gears) |
+| --- | --- | --- |
+| case | 28.3 × 13.3 × 26.4 mm (29.75 boss) | 23.0 × 12.1 × 21.4 mm (26.4 boss) |
+| total height | 34.0 mm over the shaft | 29.6 mm over the shaft |
+| flange | 37.75 × 13.5 mm, 2 mm thick, underside z 19.4 | 31.8 × 12.1 mm, 2 mm thick, underside z 17.1 |
+| mounting slots | 2 × Ø3.5, open-ended, 34.0 mm centres | 2 × Ø2.2, open-ended, 28.0 mm centres |
+| output shaft | Ø4.0 / 20T, at x −5.8 | Ø5.0 / 21T, at x −5.45 |
+| horn screw hole | Ø2.0 | Ø2.2 |
+| real weight | 17 g | 11 g |
+
+The 9MG's mounting pattern is asymmetric about the shaft (8.57 mm to the near
+slot, 19.43 to the far one). Dimensions the drawings do not print — the 17MG's
+case shoulder, its 34.0 mm slot centres and its Ø4.0 shaft, and the 9MG's boss
+cone and 4 mm peg — were scaled off the drawings and are listed in the
+`servo_generator.py` docstring. `CABLE_LEN = 6` adds the cable stub; set it to
+0 for cable-free models.
 
 **Battery (`models/battery/lead_acid_12v_7.2ah.stl`)** — 12 V 7.2 Ah SLA
 reference: **151.2 × 65.6 × 99.4 mm** overall (L × W × H). Case is 94.4 mm
