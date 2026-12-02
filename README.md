@@ -113,8 +113,8 @@ The 9MG's mounting pattern is asymmetric about the shaft (8.57 mm to the near
 slot, 19.43 to the far one). Dimensions the drawings do not print — the 17MG's
 case shoulder, its 34.0 mm slot centres and its Ø4.0 shaft, and the 9MG's boss
 cone and 4 mm peg — were scaled off the drawings and are listed in the
-`servo_generator.py` docstring. `CABLE_LEN = 6` adds the cable stub; set it to
-0 for cable-free models.
+`servo_generator.py` docstring. The cable is not modelled (the real servos have
+a bare lead exiting flush at the case bottom); horns are not included either.
 
 **Battery (`models/battery/lead_acid_12v_7.2ah.stl`)** — 12 V 7.2 Ah SLA
 reference: **151.2 × 65.6 × 99.4 mm** overall (L × W × H). Case is 94.4 mm

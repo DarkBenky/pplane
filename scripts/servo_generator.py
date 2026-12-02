@@ -29,9 +29,10 @@ What the drawings do NOT print (scaled off the drawing render):
            shaft (both scaled off the drawing), horn screw 2.2
 
 Each STL is a closed solid of the complete servo (case, top bearing boss,
-splined output shaft with its centre horn-screw hole, mounting flange with the
-open-ended mounting slots, and a short cable stub).  The cable is a straight
-6 mm stub used as a routing marker; set CABLE_LEN = 0 for a cable-free model.
+splined output shaft with its centre horn-screw hole, and the mounting flange
+with its open-ended mounting slots).  The cable is not modelled - the real
+servos have a bare lead exiting flush at the case bottom, with nothing
+protruding from the body.
 
 Frame (both servos, orientation as installed):
     X   long axis, cable exits towards -X
@@ -50,9 +51,6 @@ OUT_DIR = BASE_DIR / "models" / "hardware"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 ENGINE = "manifold"
-
-# Set to 0 to export the servos without the cable stubs.
-CABLE_LEN = 6.0
 
 
 # --------------------------------------------------------------------------
@@ -242,16 +240,6 @@ def build_servo(spec):
     shaft.apply_translation([spec["shaft_x"], 0.0, 0.0])
     parts.append(shaft)
 
-    # cable stub
-    if CABLE_LEN > 0.0:
-        cable_d, cable_z = spec["cable"]
-        start = -half_l + 4.0
-        end = -half_l - CABLE_LEN
-        cable = trimesh.creation.cylinder(radius=cable_d / 2.0, height=start - end, sections=32)
-        cable.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2.0, [0, 1, 0]))
-        cable.apply_translation([(start + end) / 2.0, 0.0, cable_z])
-        parts.append(cable)
-
     servo = trimesh.boolean.union(parts, engine=ENGINE)
 
     # centre horn-screw hole, open at the shaft tip and 4.5 mm deep
@@ -332,7 +320,6 @@ SERVOS = {
         peg=None,
         shaft=(4.0, 3.5, 20, 27.5, 34.0, 2.0),  # tip dia, root dia, teeth, z0, tip z, screw dia
         shaft_x=-5.8,
-        cable=(3.4, 5.5),
         weight_g=17.0,
     ),
     "kavan_go9mg_servo": dict(
@@ -355,7 +342,6 @@ SERVOS = {
         peg=(5.8, 4.0, 25.6),             # offset from shaft, dia, top z
         shaft=(5.0, 4.5, 21, 24.0, 29.6, 2.2),   # dia 5 [21T]
         shaft_x=-5.45,
-        cable=(3.4, 4.5),
         weight_g=11.0,
     ),
 }
