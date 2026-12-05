@@ -6,24 +6,42 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 OUT_DIR = BASE_DIR / "models" / "hardware"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-INSERT_BODY_D = 3.95
-INSERT_BODY_L = 5.92
-INSERT_BORE_D = 2.4
 INSERT_CHAMFER_OUTER = 0.3
 INSERT_CHAMFER_INNER = 0.2
 
-SCREW_HEAD_D = 5.5
-SCREW_HEAD_L = 3.0
-SCREW_LENGTH = 10.0
-SCREW_CORE_D = 2.5
-SCREW_MAJOR_D = 3.0
-SCREW_PITCH = 0.5
-SCREW_SOCKET_AF = 2.5
-SCREW_SOCKET_DEPTH = 1.6
+INSERTS = {
+    2: (3.5, 4.0, 1.6),
+    3: (3.95, 5.92, 2.4),
+    4: (5.3, 6.4, 3.2),
+    5: (6.4, 7.5, 4.1),
+    6: (8.0, 9.0, 5.0),
+}
 
-NUT_AF = 5.5
-NUT_HEIGHT = 2.4
-NUT_BORE_D = 2.5
+SCREWS = {
+    2: (2.0, 0.4, 1.65, 3.8, 2.0, 1.5, 1.0),
+    3: (3.0, 0.5, 2.5, 5.5, 3.0, 2.5, 1.6),
+    4: (4.0, 0.7, 3.3, 7.0, 4.0, 3.0, 2.0),
+    5: (5.0, 0.8, 4.2, 8.5, 5.0, 4.0, 2.5),
+    6: (6.0, 1.0, 5.0, 10.0, 6.0, 5.0, 3.0),
+}
+SCREW_LENGTHS = [6, 8, 10, 12, 16, 20, 25]
+
+NUTS = {
+    2: (4.0, 1.6, 1.6),
+    3: (5.5, 2.4, 2.5),
+    4: (7.0, 3.2, 3.3),
+    5: (8.0, 4.0, 4.2),
+    6: (10.0, 5.0, 5.0),
+}
+
+SPACERS = {
+    2: (2.2, 4.0),
+    3: (3.2, 5.0),
+    4: (4.3, 6.0),
+    5: (5.3, 8.0),
+    6: (6.4, 10.0),
+}
+SPACER_HEIGHTS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25]
 
 WASHER_OD = 7.0
 WASHER_ID = 3.2
@@ -117,10 +135,10 @@ def revolve_profile(profile, radius_modifier=None, sections=96):
     return mesh
 
 
-def make_insert():
-    outer = INSERT_BODY_D / 2.0
-    inner = INSERT_BORE_D / 2.0
-    height = INSERT_BODY_L
+def make_insert(body_d, body_l, bore_d):
+    outer = body_d / 2.0
+    inner = bore_d / 2.0
+    height = body_l
     profile = [
         (inner, INSERT_CHAMFER_INNER),
         (inner + INSERT_CHAMFER_INNER, 0.0),
@@ -134,21 +152,27 @@ def make_insert():
     return revolve_profile(profile)
 
 
-def make_screw():
-    shank = cyl(SCREW_CORE_D / 2.0, SCREW_LENGTH, SCREW_LENGTH / 2.0, sections=48)
-    head = cyl(SCREW_HEAD_D / 2.0, SCREW_HEAD_L, SCREW_LENGTH + SCREW_HEAD_L / 2.0, sections=64)
-    thread = helix_tube(SCREW_MAJOR_D / 2.0 - 0.15, 0.15, SCREW_PITCH, SCREW_LENGTH)
+def make_screw(major_d, pitch, core_d, head_d, head_l, socket_af, socket_depth, length):
+    shank = cyl(core_d / 2.0, length, length / 2.0, sections=48)
+    head = cyl(head_d / 2.0, head_l, length + head_l / 2.0, sections=64)
+    thread = helix_tube(major_d / 2.0 - 0.15, 0.15, pitch, length)
     mesh = trimesh.boolean.union([shank, head, thread], engine="manifold")
-    socket = hexprism(SCREW_SOCKET_AF, SCREW_SOCKET_DEPTH + 0.1, SCREW_LENGTH + SCREW_HEAD_L - SCREW_SOCKET_DEPTH / 2.0)
+    socket = hexprism(socket_af, socket_depth + 0.1, length + head_l - socket_depth / 2.0)
     mesh = trimesh.boolean.difference([mesh, socket], engine="manifold")
     return mesh
 
 
-def make_nut():
-    mesh = hexprism(NUT_AF, NUT_HEIGHT, NUT_HEIGHT / 2.0, sections=6)
-    bore = cyl(NUT_BORE_D / 2.0, NUT_HEIGHT + 2.0, NUT_HEIGHT / 2.0, sections=48)
+def make_nut(across_flats, height, bore_d):
+    mesh = hexprism(across_flats, height, height / 2.0, sections=6)
+    bore = cyl(bore_d / 2.0, height + 2.0, height / 2.0, sections=48)
     mesh = trimesh.boolean.difference([mesh, bore], engine="manifold")
     return mesh
+
+
+def make_spacer(inner_d, outer_d, height):
+    mesh = cyl(outer_d / 2.0, height, height / 2.0, sections=64)
+    bore = cyl(inner_d / 2.0, height + 2.0, height / 2.0, sections=48)
+    return trimesh.boolean.difference([mesh, bore], engine="manifold")
 
 
 def make_washer():
@@ -166,9 +190,16 @@ def export(mesh, name):
 
 
 def main():
-    export(make_insert(), "m3_heat_insert.stl")
-    export(make_screw(), "m3_screw_10mm.stl")
-    export(make_nut(), "m3_hex_nut.stl")
+    for size, (inner_d, outer_d) in SPACERS.items():
+        for height in SPACER_HEIGHTS:
+            export(make_spacer(inner_d, outer_d, height), f"spacer_m{size}_{height}mm.stl")
+    for size, (across_flats, height, bore_d) in NUTS.items():
+        export(make_nut(across_flats, height, bore_d), f"m{size}_hex_nut.stl")
+    for size, (body_d, body_l, bore_d) in INSERTS.items():
+        export(make_insert(body_d, body_l, bore_d), f"m{size}_heat_insert.stl")
+    for size, params in SCREWS.items():
+        for length in SCREW_LENGTHS:
+            export(make_screw(*params, length), f"m{size}_screw_{length}mm.stl")
     export(make_washer(), "m3_washer.stl")
 
 
