@@ -47,7 +47,7 @@ import numpy as np
 import trimesh
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-OUT_DIR = BASE_DIR / "models" / "hardware"
+OUT_DIR = BASE_DIR / "models" / "hardware" / "servos"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 ENGINE = "manifold"

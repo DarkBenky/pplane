@@ -182,25 +182,26 @@ def make_washer():
     return mesh
 
 
-def export(mesh, name):
-    path = OUT_DIR / name
+def export(mesh, name, folder):
+    path = OUT_DIR / folder / name
+    path.parent.mkdir(parents=True, exist_ok=True)
     mesh.export(path)
-    print(f"{name}: watertight={mesh.is_watertight} volume={mesh.volume:.1f} mm3 mass_pla={mesh.volume * 1.24 / 1000.0:.2f} g")
+    print(f"{folder}/{name}: watertight={mesh.is_watertight} volume={mesh.volume:.1f} mm3 mass_pla={mesh.volume * 1.24 / 1000.0:.2f} g")
     return path
 
 
 def main():
     for size, (inner_d, outer_d) in SPACERS.items():
         for height in SPACER_HEIGHTS:
-            export(make_spacer(inner_d, outer_d, height), f"spacer_m{size}_{height}mm.stl")
+            export(make_spacer(inner_d, outer_d, height), f"spacer_m{size}_{height}mm.stl", "spacers")
     for size, (across_flats, height, bore_d) in NUTS.items():
-        export(make_nut(across_flats, height, bore_d), f"m{size}_hex_nut.stl")
+        export(make_nut(across_flats, height, bore_d), f"m{size}_hex_nut.stl", "nuts")
     for size, (body_d, body_l, bore_d) in INSERTS.items():
-        export(make_insert(body_d, body_l, bore_d), f"m{size}_heat_insert.stl")
+        export(make_insert(body_d, body_l, bore_d), f"m{size}_heat_insert.stl", "heat_inserts")
     for size, params in SCREWS.items():
         for length in SCREW_LENGTHS:
-            export(make_screw(*params, length), f"m{size}_screw_{length}mm.stl")
-    export(make_washer(), "m3_washer.stl")
+            export(make_screw(*params, length), f"m{size}_screw_{length}mm.stl", "screws")
+    export(make_washer(), "m3_washer.stl", "washers")
 
 
 if __name__ == "__main__":

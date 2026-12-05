@@ -11,8 +11,9 @@ models/
   covers/   male-cover.stl, female-cover.stl (+ -fixed versions), female-cover.3mf
   cross/    cross.stl (original), cross_v2.stl, cross_v2_assembly.stl
   duct/     extension_tube.stl, tube_fit_test.stl
-  hardware/ m3_heat_insert.stl, m3_screw_10mm.stl, m3_hex_nut.stl, m3_washer.stl,
-            kavan_go17mg_servo.stl, kavan_go9mg_servo.stl
+  hardware/ spacers/ (M2-M6, 12 heights), screws/ (M2-M6, 7 lengths),
+            nuts/ (M2-M6), heat_inserts/ (M2-M6), washers/ (M3),
+            servos/ (kavan_go17mg_servo.stl, kavan_go9mg_servo.stl)
   test-stand/ motor_test_stand_base.stl, motor_test_stand_lid.stl
   battery/  lead_acid_12v_7.2ah.stl, lipo_6s_113x43x37.stl
   buck-boost-converter/ buck_boost_case_body.stl, _lid.stl, _assembly.stl
@@ -40,8 +41,8 @@ Python: `/home/user/miniconda3/bin/python` (needs `numpy`, `scipy`, `trimesh`, `
 | `scripts/cross_generator.py` | – | `models/cross/cross_v2.stl`, `cross_v2_assembly.stl` |
 | `scripts/fix_cover_pins.py` | `models/covers/male-cover.stl`, `female-cover.stl` | `models/covers/*-fixed.stl` |
 | `scripts/tube_generator.py` | `models/covers/*-cover.stl` | `models/duct/extension_tube.stl`, `tube_fit_test.stl` |
-| `scripts/hardware_generator.py` | – | `models/hardware/m3_*.stl` |
-| `scripts/servo_generator.py` | – | `models/hardware/kavan_go17mg_servo.stl`, `kavan_go9mg_servo.stl` |
+| `scripts/hardware_generator.py` | – | `models/hardware/{spacers,screws,nuts,heat_inserts,washers}/*.stl` |
+| `scripts/servo_generator.py` | – | `models/hardware/servos/kavan_go17mg_servo.stl`, `kavan_go9mg_servo.stl` |
 | `scripts/test_stand_generator.py` | – | `models/test-stand/motor_test_stand_*.stl` |
 | `scripts/battery_generator.py` | – | `models/battery/lead_acid_12v_7.2ah.stl` |
 | `scripts/lipo_battery_generator.py` | – | `models/battery/lipo_6s_113x43x37.stl` |
@@ -82,8 +83,9 @@ cover's bell mouth and is held with hot glue. 73.6 cm³ ≈ 91 g PLA.
 Verified seat gap vs the cover: 0.01–0.02 mm. `tube_fit_test.stl` is an 8 mm tall
 version of the same seat for a quick fit check.
 
-**Hardware references (`models/hardware/`)** — generic M3 parts for fit checks
-in CAD/slicer. Heat insert (measured kit part): body Ø3.95 × 5.92 mm, Ø2.4 bore,
+**Hardware references (`models/hardware/`)** — generic M2-M6 spacers, screws,
+nuts and heat inserts for fit checks in CAD/slicer, plus an M3 washer. Heat insert
+(measured kit part): body Ø3.95 × 5.92 mm, Ø2.4 bore,
 0.3 mm outer / 0.2 mm bore lead-in chamfers, no flange. M3×10 socket-head screw:
 head Ø5.5 × 3.0 mm, 2.5 mm hex socket, 10 mm shank. Hex nut: 5.5 mm A/F ×
 2.4 mm. Washer: Ø7.0 × Ø3.2 × 1.0 mm. These are reference geometry only — use
@@ -94,7 +96,7 @@ with `M3_HOLE_CLEARANCE = 0.15`. The test stand still uses Ø4.0 mm (0.05 mm
 clearance) insert holes. The test stand's Ø5.8 × 0.7 mm counterbores act as lead-ins for this
 flangeless insert.
 
-**Servo references (`models/hardware/kavan_go*.stl`)** — solid fit-check models
+**Servo references (`models/hardware/servos/kavan_go*.stl`)** — solid fit-check models
 of the two KAVAN GO micro servos, generated from KAVAN's dimension drawings.
 Frame: X = long axis (cable exits at −X), Y = case width, Z = up with the case
 bottom at 0 and the output shaft pointing +Z.
