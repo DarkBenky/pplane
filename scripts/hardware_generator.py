@@ -43,9 +43,13 @@ SPACERS = {
 }
 SPACER_HEIGHTS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25]
 
-WASHER_OD = 7.0
-WASHER_ID = 3.2
-WASHER_T = 1.0
+WASHERS = {
+    2: (5.0, 2.2, 0.3),
+    3: (7.0, 3.2, 1.0),
+    4: (8.0, 4.3, 0.8),
+    5: (10.0, 5.3, 1.0),
+    6: (12.0, 6.4, 1.6),
+}
 
 
 def cyl(radius, height, z, sections=64):
@@ -175,11 +179,10 @@ def make_spacer(inner_d, outer_d, height):
     return trimesh.boolean.difference([mesh, bore], engine="manifold")
 
 
-def make_washer():
-    mesh = cyl(WASHER_OD / 2.0, WASHER_T, WASHER_T / 2.0, sections=64)
-    bore = cyl(WASHER_ID / 2.0, WASHER_T + 2.0, WASHER_T / 2.0, sections=48)
-    mesh = trimesh.boolean.difference([mesh, bore], engine="manifold")
-    return mesh
+def make_washer(outer_d, inner_d, thickness):
+    mesh = cyl(outer_d / 2.0, thickness, thickness / 2.0, sections=64)
+    bore = cyl(inner_d / 2.0, thickness + 2.0, thickness / 2.0, sections=48)
+    return trimesh.boolean.difference([mesh, bore], engine="manifold")
 
 
 def export(mesh, name, folder):
@@ -201,7 +204,8 @@ def main():
     for size, params in SCREWS.items():
         for length in SCREW_LENGTHS:
             export(make_screw(*params, length), f"m{size}_screw_{length}mm.stl", "screws")
-    export(make_washer(), "m3_washer.stl", "washers")
+    for size, (outer_d, inner_d, thickness) in WASHERS.items():
+        export(make_washer(outer_d, inner_d, thickness), f"m{size}_washer.stl", "washers")
 
 
 if __name__ == "__main__":

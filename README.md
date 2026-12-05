@@ -12,7 +12,7 @@ models/
   cross/    cross.stl (original), cross_v2.stl, cross_v2_assembly.stl
   duct/     extension_tube.stl, tube_fit_test.stl
   hardware/ spacers/ (M2-M6, 12 heights), screws/ (M2-M6, 7 lengths),
-            nuts/ (M2-M6), heat_inserts/ (M2-M6), washers/ (M3),
+            nuts/ (M2-M6), heat_inserts/ (M2-M6), washers/ (M2-M6),
             servos/ (kavan_go17mg_servo.stl, kavan_go9mg_servo.stl)
   test-stand/ motor_test_stand_base.stl, motor_test_stand_lid.stl
   battery/  lead_acid_12v_7.2ah.stl, lipo_6s_113x43x37.stl
@@ -84,7 +84,7 @@ Verified seat gap vs the cover: 0.01–0.02 mm. `tube_fit_test.stl` is an 8 mm t
 version of the same seat for a quick fit check.
 
 **Hardware references (`models/hardware/`)** — generic M2-M6 spacers, screws,
-nuts and heat inserts for fit checks in CAD/slicer, plus an M3 washer. Heat insert
+nuts, heat inserts and washers for fit checks in CAD/slicer. Heat insert
 (measured kit part): body Ø3.95 × 5.92 mm, Ø2.4 bore,
 0.3 mm outer / 0.2 mm bore lead-in chamfers, no flange. M3×10 socket-head screw:
 head Ø5.5 × 3.0 mm, 2.5 mm hex socket, 10 mm shank. Hex nut: 5.5 mm A/F ×
